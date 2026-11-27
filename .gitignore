@@ -1,0 +1,11 @@
+# data and outputs (not tracked)
+data/
+output/
+*.mat
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/

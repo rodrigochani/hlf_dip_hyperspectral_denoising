@@ -1,37 +1,71 @@
 # HLF-DIP Hyperspectral Denoising
 
-Minimal PyTorch implementation of **HLF-DIP** (Unsupervised Hyperspectral Denoising based on Deep Image Prior and Least Favorable Distribution).
+Minimal PyTorch re-implementation of **HLF-DIP**: unsupervised hyperspectral denoising with a Deep Image Prior (DIP) network trained under a Huber loss, which robust statistics derives from a least favorable distribution (Faghih Niresi & Chi, 2022).
 
-The script takes a noisy hyperspectral cube stored in a `.mat` file, runs a Deep Image Prior (DIP) CNN with a Huber (least-favorable) loss, and outputs a denoised cube. If a clean ground-truth cube is provided, it also reports the mean PSNR across spectral bands.
-
-This repo is intended as a **reproducible, lightweight demo** for experiments on standard hyperspectral benchmarks (e.g. Pavia, Washington DC Mall) and as part of my portfolio.
+The script takes a noisy hyperspectral cube stored in a `.mat` file, fits a DIP encoder–decoder to it with the Huber loss, and writes the denoised cube. If a clean ground-truth cube is provided, it also reports the mean PSNR across spectral bands. Developed during the **[Machine Learning for Earth Observation and Data Fusion](https://en.unipv.it/en/node/1412)** programme (University of Pavia, 2025) for experiments on standard benchmarks such as Pavia University and Washington DC Mall.
 
 ## Features
 
-- Unsupervised denoising: no clean images are needed during optimization.
-- Deep Image Prior (DIP) style CNN (encoder–decoder with skip connections).
-- Huber loss (least favorable distribution) between network output and noisy cube.
-- Works on full cubes `(H, W, B)` instead of band-by-band processing.
-- Optional PSNR computation if ground-truth is available.
+- Unsupervised: no clean images or pretraining are needed. The network is fitted to the noisy cube itself.
+- DIP-style CNN (encoder–decoder with skip connections) that processes the full cube `(H, W, B)` at once instead of band by band.
+- Huber loss (parameter `delta`), which is robust to mixed Gaussian and sparse noise.
+- Robust `.mat` loading: cubes as `(H, W, B)`, `(B, H, W)` or flattened, with automatic variable detection.
+- If the noisy input is a per-band noise descriptor (SNR in dB, sigma or variance), a noisy cube is synthesised from the ground truth.
+- Optional PSNR evaluation and a viewer for ground-truth, noisy and denoised comparisons.
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+mkdir -p output
+
+python src/hlf_dip_hyperspectral_demo.py \
+    --noisy-mat data/PaviaU_noisy.mat \
+    --gt-mat data/PaviaU_gt.mat \
+    --n-iters 1500 --lr 1e-3 --delta 1e-3 --seed 0 \
+    --output-mat output/PaviaU_denoised.mat --device cuda   # or --device cpu
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--noisy-mat`, `--noisy-var` | required, auto | Noisy cube (or per-band noise descriptor) and its variable name |
+| `--gt-mat`, `--gt-var` | none, auto | Optional clean cube, used for PSNR and for noise synthesis |
+| `--noise-mode` | `auto` | How to read a per-band descriptor: `snr_db`, `sigma` or `variance` |
+| `--n-iters`, `--lr`, `--delta` | 1500, 1e-3, 1e-3 | DIP iterations, Adam learning rate, Huber threshold |
+| `--seed` | none | Seed for noise synthesis and network initialisation |
+| `--output-mat`, `--output-var` | `denoised.mat`, `X_denoised` | Output file and variable |
+
+Compare the results visually (spectral signatures, band images, per-band PSNR/RMSE, error maps):
+
+```bash
+python functions/view_hsi_comparison.py \
+    --gt-mat data/PaviaU_gt.mat --den-mat output/PaviaU_denoised.mat \
+    --noisy-mat data/PaviaU_noisy.mat --rgb-bands 60 30 10 --save-prefix output/paviaU
+```
+
+File names above are examples. The `.mat` cubes are not included in the repository.
 
 ## Repository structure
 
 ```text
 .
 ├── src/
-│   └── hlf_dip_hyperspectral_demo.py   # main script
-├── functions/                          # visualization functions
-├── data/                               # local .mat cubes (ignored by git)
+│   └── hlf_dip_hyperspectral_demo.py   # HLF-DIP denoising (CLI)
+├── functions/
+│   └── view_hsi_comparison.py          # GT / noisy / denoised visual comparison (CLI)
+├── data/                               # local .mat cubes (not tracked)
 ├── requirements.txt
 └── .gitignore
+```
 
-## Reference and attribution
+## Limitations
 
-This implementation is inspired by:
+- DIP needs a stopping criterion. The number of iterations (`--n-iters`) controls the trade-off between denoising and over-fitting the noise, and is not tuned automatically.
+- This is a compact re-implementation for learning and research, not the authors' code. Results may differ from those in the paper.
 
-- Borsoi et al., "Fast Hyperspectral Image Denoising Based on ...", 2018.
-- S. Author et al., "Unsupervised Hyperspectral Denoising Based on Deep Image Prior and Least Favorable Distribution", 20XX.
-- The open-source package *HySupp* (https://github.com/...).
+## Reference
 
-The code was re-implemented and adapted by Rodrigo José Chani for learning and research purposes.
+- Faghih Niresi, K., & Chi, C.-Y. (2022). Unsupervised hyperspectral denoising based on deep image prior and least favorable distribution. *IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing*, 15, 5967–5983. https://doi.org/10.1109/JSTARS.2022.3187722. Official implementation: https://github.com/Keiv4n/HLF-DIP
 
+Re-implemented and adapted by Rodrigo José Chani.
