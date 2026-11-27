@@ -180,8 +180,9 @@ def main():
     x = int(np.clip(args.x if args.x is not None else (W//2), 0, W-1))
     y = int(np.clip(args.y if args.y is not None else (H//2), 0, H-1))
 
-    gt01, _, _ = normalize_cube(gt)
-    den01, _, _ = normalize_cube(den)
+    # Scale both cubes with the ground truth's range so that the metrics compare like with like.
+    gt01, gmin, gmax = normalize_cube(gt)
+    den01 = ((den - gmin) / (gmax - gmin)).astype(np.float32)
 
     # 1) Spectral signature
     fig1 = plt.figure()

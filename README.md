@@ -1,8 +1,8 @@
 # HLF-DIP Hyperspectral Denoising
 
-Minimal PyTorch re-implementation of **HLF-DIP**: unsupervised hyperspectral denoising with a Deep Image Prior (DIP) network trained under a Huber loss, which robust statistics derives from a least favorable distribution (Faghih Niresi & Chi, 2022).
+Minimal PyTorch re-implementation of **HLF-DIP** (Faghih Niresi & Chi, 2022): unsupervised hyperspectral denoising with a Deep Image Prior network (Ulyanov et al., 2018) trained under a Huber loss (Huber, 1964), which robust statistics derives from a least favorable distribution.
 
-The script takes a noisy hyperspectral cube stored in a `.mat` file, fits a DIP encoder–decoder to it with the Huber loss, and writes the denoised cube. If a clean ground-truth cube is provided, it also reports the mean PSNR across spectral bands. Developed during the **[Machine Learning for Earth Observation and Data Fusion](https://en.unipv.it/en/node/1412)** programme (University of Pavia, 2025) for experiments on standard benchmarks such as Pavia University and Washington DC Mall.
+The script takes a noisy hyperspectral cube stored in a `.mat` file, fits a DIP encoder–decoder to it with the Huber loss, and writes the denoised cube. If a clean ground-truth cube is provided, it also reports the mean PSNR across spectral bands for the noisy and the denoised cube. Developed during the **[Machine Learning for Earth Observation and Data Fusion](https://en.unipv.it/en/node/1412)** programme (University of Pavia, 2025) for experiments on standard benchmarks such as Pavia University and Washington DC Mall.
 
 ## Features
 
@@ -62,10 +62,23 @@ File names above are examples. The `.mat` cubes are not included in the reposito
 ## Limitations
 
 - DIP needs a stopping criterion. The number of iterations (`--n-iters`) controls the trade-off between denoising and over-fitting the noise, and is not tuned automatically.
-- This is a compact re-implementation for learning and research, not the authors' code. Results may differ from those in the paper.
+- This is a compact re-implementation, not the authors' code.
 
-## Reference
+## References
 
 - Faghih Niresi, K., & Chi, C.-Y. (2022). Unsupervised hyperspectral denoising based on deep image prior and least favorable distribution. *IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing*, 15, 5967–5983. https://doi.org/10.1109/JSTARS.2022.3187722. Official implementation: https://github.com/Keiv4n/HLF-DIP
+- Huber, P. J. (1964). Robust estimation of a location parameter. *The Annals of Mathematical Statistics*, 35(1), 73–101. https://doi.org/10.1214/aoms/1177703732
+- Ulyanov, D., Vedaldi, A., & Lempitsky, V. (2018). Deep image prior. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*, 9446–9454. https://doi.org/10.1109/CVPR.2018.00984
 
-Re-implemented and adapted by Rodrigo José Chani.
+## Data credits
+
+No hyperspectral data are included. The benchmarks mentioned above belong to their providers:
+
+- **Pavia University:** acquired by the ROSIS sensor over Pavia, Italy. The Pavia scenes were provided by Prof. Paolo Gamba, Telecommunications and Remote Sensing Laboratory, University of Pavia.
+- **Washington DC Mall:** acquired by the HYDICE sensor and distributed with Purdue University's MultiSpec software.
+
+Users who download these datasets should follow the terms of the site they download them from.
+
+## About this implementation
+
+This is an independent implementation written for learning and research during the course. It does not copy code from the official HLF-DIP implementation, and its results may differ from those reported in the paper. Please cite the original paper, not this repository, when you use the method.

@@ -504,12 +504,14 @@ def main():
     # Metrics if GT is available
     # ----------------------------
     if gt_cube is not None:
-        gt_norm, _, _ = normalize_cube(gt_cube)
-        if gt_norm.shape == denoised_norm.shape:
-            mpsnr = psnr(gt_norm, denoised_norm, data_range=1.0)
-            print(f"[METRICS] Mean PSNR (bands): {mpsnr:.2f} dB")
+        if gt_cube.shape == denoised.shape:
+            # Compare in the original units, with the ground truth's dynamic range as peak value.
+            data_range = float(np.max(gt_cube) - np.min(gt_cube))
+            psnr_noisy = psnr(gt_cube, noisy_cube, data_range=data_range)
+            mpsnr = psnr(gt_cube, denoised, data_range=data_range)
+            print(f"[METRICS] Mean PSNR (bands): noisy {psnr_noisy:.2f} dB -> denoised {mpsnr:.2f} dB")
         else:
-            print(f"[WARN] GT shape {gt_norm.shape} != denoised shape {denoised_norm.shape}; skipping PSNR.")
+            print(f"[WARN] GT shape {gt_cube.shape} != denoised shape {denoised.shape}; skipping PSNR.")
 
     # ----------------------------
     # Save output
