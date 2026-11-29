@@ -4,6 +4,8 @@ Minimal PyTorch re-implementation of **HLF-DIP** (Faghih Niresi & Chi, 2022): un
 
 The script takes a noisy hyperspectral cube stored in a `.mat` file, fits a DIP encoder–decoder to it with the Huber loss, and writes the denoised cube. If a clean ground-truth cube is provided, it also reports the mean PSNR across spectral bands for the noisy and the denoised cube. Developed during the **[Machine Learning for Earth Observation and Data Fusion](https://en.unipv.it/en/node/1412)** programme (University of Pavia, 2025) for experiments on standard benchmarks such as Pavia University and Washington DC Mall.
 
+**Authors:** Anahí Bianco, Bernardita Rivera, Camilo Barra, Guadalupe Escalante, Julieta Motter, Manuel Zeballos, Rodrigo José Chani, Silvana Palavecino and Sofía Paná.
+
 ## Features
 
 - Unsupervised: no clean images or pretraining are needed. The network is fitted to the noisy cube itself.
@@ -82,3 +84,7 @@ Users who download these datasets should follow the terms of the site they downl
 ## About this implementation
 
 This is an independent implementation written for learning and research during the course. It does not copy code from the official HLF-DIP implementation, and its results may differ from those reported in the paper. Please cite the original paper, not this repository, when you use the method.
+
+## License
+
+Code in this repository: MIT License, © 2025 the authors listed above (see `LICENSE`).
